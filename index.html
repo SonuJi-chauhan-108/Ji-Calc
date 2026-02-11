@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="description" content="Smart Calculator Pro - Advanced scientific calculator with voice input, history, and multiple modes">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiU21hcnQgQ2FsY3VsYXRvciBQcm8iLCJzaG9ydF9uYW1lIjoiQ2FsYyBQcm8iLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzAwMDAwMCIsInRoZW1lX2NvbG9yIjoiIzYzNjZmMSIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJSFpwWlhkQ2IzZzlJakFnTUNBeE1qZ2dNVEk0SWo0OGNtVmpkQ0IzYVdSMGFEMGlNVEk0SWlCb1pXbG5hSFE5SWpFeU9DSWdabWxzYkQwaUl6WXpOalptTVNJdlBqd3ZjM1puUGc9PSIsInNpemVzIjoiMTI4eDEyOCIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn1dfQ==">
+    <title>Smart Calculator Pro</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --background: #0f172a;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --error: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --border: rgba(148, 163, 184, 0.2);
+            --shadow: rgba(0, 0, 0, 0.3);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(148, 163, 184, 0.1);
+        }
+
+        [data-theme="light"] {
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --surface-light: #f1f5f9;
+            --text: #0f172a;
+            --text-secondary: #475569;
+            --border: rgba(15, 23, 42, 0.1);
+            --shadow: rgba(0, 0, 0, 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(15, 23, 42, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .header {
+            padding: 20px;
+            text-align: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-btn:hover {
+            background: var(--surface-light);
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 400px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 20px 60px var(--shadow);
+            border: 1px solid var(--glass-border);
+        }
+
+        .display-container {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 25px 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            min-height: 120px;
+        }
+
+        .display-preview {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            min-height: 20px;
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .display {
+            font-size: 40px;
+            font-weight: 600;
+            text-align: right;
+            color: var(--text);
+            word-break: break-all;
+            min-height: 50px;
+            line-height: 1.2;
+        }
+
+        .memory-indicator {
+            font-size: 12px;
+            color: var(--warning);
+            margin-top: 8px;
+            text-align: left;
+        }
+
+        .button-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .standard-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .scientific-grid {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .programmer-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .btn {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.operator {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+        }
+
+        .btn.function {
+            background: var(--surface-light);
+            font-size: 14px;
+        }
+
+        .btn.special {
+            background: var(--error);
+            color: white;
+            border: none;
+        }
+
+        .btn.equals {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            grid-column: span 2;
+            border: none;
+        }
+
+        .btn.zero {
+            grid-column: span 2;
+        }
+
+        .history-panel {
+            width: 100%;
+            max-width: 300px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 20px 60px var(--shadow);
+            border: 1px solid var(--glass-border);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .clear-history {
+            background: var(--error);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .clear-history:hover {
+            background: #dc2626;
+        }
+
+        .history-item {
+            background: var(--surface);
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+        }
+
+        .history-item:hover {
+            background: var(--surface-light);
+            transform: translateX(5px);
+        }
+
+        .history-expression {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .history-result {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .angle-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .angle-btn {
+            flex: 1;
+            padding: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .angle-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .voice-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--error), #dc2626);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .voice-btn.listening {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 15px 40px rgba(239, 68, 68, 0.6);
+            }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface);
+            color: var(--text);
+            padding: 12px 24px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px var(--shadow);
+            border: 1px solid var(--border);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .mode-btn {
+            padding: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .base-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .base-btn {
+            padding: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.3s ease;
+        }
+
+        .base-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .calculator {
+                max-width: 100%;
+            }
+
+            .history-panel {
+                max-width: 100%;
+            }
+
+            .btn {
+                padding: 15px;
+                font-size: 16px;
+            }
+
+            .display {
+                font-size: 32px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .calculator {
+                padding: 20px;
+            }
+
+            .btn {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .display {
+                font-size: 28px;
+            }
+
+            .scientific-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧮 Smart Calculator Pro</h1>
+        <div class="controls">
+            <button class="control-btn" id="themeToggle">
+                <span id="themeIcon">🌙</span>
+                <span id="themeText">Dark</span>
+            </button>
+            <button class="control-btn" id="soundToggle">
+                <span>🔊</span>
+                <span>Sound</span>
+            </button>
+            <button class="control-btn" id="historyToggle">
+                <span>📜</span>
+                <span>History</span>
+            </button>
+            <button class="control-btn" id="fullscreenToggle">
+                <span>⛶</span>
+                <span>Fullscreen</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="calculator">
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="standard">Standard</button>
+                <button class="mode-btn" data-mode="scientific">Scientific</button>
+                <button class="mode-btn" data-mode="programmer">Programmer</button>
+            </div>
+
+            <div id="programmerControls" style="display: none;">
+                <div class="base-selector">
+                    <button class="base-btn" data-base="10">DEC</button>
+                    <button class="base-btn" data-base="16">HEX</button>
+                    <button class="base-btn" data-base="8">OCT</button>
+                    <button class="base-btn" data-base="2">BIN</button>
+                </div>
+            </div>
+
+            <div id="scientificControls" style="display: none;">
+                <div class="angle-toggle">
+                    <button class="angle-btn active" data-angle="deg">DEG</button>
+                    <button class="angle-btn" data-angle="rad">RAD</button>
+                </div>
+            </div>
+
+            <div class="display-container">
+                <div class="display-preview" id="preview"></div>
+                <div class="display" id="display">0</div>
+                <div class="memory-indicator" id="memoryIndicator"></div>
+            </div>
+
+            <div class="button-grid standard-grid" id="buttonGrid"></div>
+        </div>
+
+        <div class="history-panel" id="historyPanel" style="display: none;">
+            <div class="history-header">
+                <h3>History</h3>
+                <button class="clear-history" id="clearHistory">Clear All</button>
+            </div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <button class="voice-btn" id="voiceBtn" title="Voice Input">🎤</button>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="footer">
+        Created by Jigarji-108 | © 2024 Smart Calculator Pro
+    </div>
+
+    <script>
+        class SmartCalculator {
+            constructor() {
+                this.display = document.getElementById('display');
+                this.preview = document.getElementById('preview');
+                this.buttonGrid = document.getElementById('buttonGrid');
+                this.historyList = document.getElementById('historyList');
+                this.memoryIndicator = document.getElementById('memoryIndicator');
+                
+                this.currentValue = '0';
+                this.previousValue = '';
+                this.operator = null;
+                this.waitingForOperand = false;
+                this.memory = 0;
+                this.history = JSON.parse(localStorage.getItem('calcHistory')) || [];
+                this.mode = 'standard';
+                this.angleMode = 'deg';
+                this.base = 10;
+                this.soundEnabled = true;
+                
+                this.init();
+            }
+
+            init() {
+                this.renderButtons();
+                this.attachEventListeners();
+                this.renderHistory();
+                this.updateMemoryIndicator();
+                this.setupKeyboard();
+                this.setupVoice();
+                this.loadTheme();
+            }
+
+            renderButtons() {
+                const modes = {
+                    standard: [
+                        ['MC', 'MR', 'M+', 'M-'],
+                        ['AC', '±', '%', '÷'],
+                        ['7', '8', '9', '×'],
+                        ['4', '5', '6', '-'],
+                        ['1', '2', '3', '+'],
+                        ['0', '.', '⌫', '=']
+                    ],
+                    scientific: [
+                        ['MC', 'MR', 'M+', 'M-', 'AC'],
+                        ['sin', 'cos', 'tan', 'π', 'e'],
+                        ['x²', 'x³', 'xʸ', '√', '∛'],
+                        ['log', 'ln', 'n!', '(', ')'],
+                        ['7', '8', '9', '÷', '⌫'],
+                        ['4', '5', '6', '×', '%'],
+                        ['1', '2', '3', '-', '±'],
+                        ['0', '.', '=', '+']
+                    ],
+                    programmer: [
+                        ['MC', 'MR', 'M+', 'M-'],
+                        ['AC', 'AND', 'OR', 'XOR'],
+                        ['A', 'B', 'C', 'D'],
+                        ['E', 'F', '<<', '>>'],
+                        ['7', '8', '9', '÷'],
+                        ['4', '5', '6', '×'],
+                        ['1', '2', '3', '-'],
+                        ['0', '.', '=', '+']
+                    ]
+                };
+
+                const buttons = modes[this.mode];
+                this.buttonGrid.innerHTML = '';
+                this.buttonGrid.className = `button-grid ${this.mode}-grid`;
+
+                buttons.forEach(row => {
+                    row.forEach(btn => {
+                        const button = document.createElement('button');
+                        button.className = 'btn';
+                        button.textContent = btn;
+                        button.dataset.value = btn;
+
+                        if (['+', '-', '×', '÷', '%'].includes(btn)) {
+                            button.className += ' operator';
+                        } else if (btn === '=') {
+                            button.className += ' equals';
+                        } else if (['AC', '⌫'].includes(btn)) {
+                            button.className += ' special';
+                        } else if (btn === '0' && this.mode === 'standard') {
+                            button.className += ' zero';
+                        } else if (!this.isNumber(btn) && btn !== '.') {
+                            button.className += ' function';
+                        }
+
+                        button.addEventListener('click', () => this.handleButton(btn));
+                        this.buttonGrid.appendChild(button);
+                    });
+                });
+            }
+
+            handleButton(value) {
+                this.playSound();
+
+                if (this.isNumber(value) || value === '.') {
+                    this.inputDigit(value);
+                } else if (['+', '-', '×', '÷'].includes(value)) {
+                    this.inputOperator(value);
+                } else if (value === '=') {
+                    this.calculate();
+                } else if (value === 'AC') {
+                    this.clear();
+                } else if (value === '⌫') {
+                    this.backspace();
+                } else if (value === '±') {
+                    this.toggleSign();
+                } else if (value === '%') {
+                    this.percentage();
+                } else if (value === 'MC') {
+                    this.memoryClear();
+                } else if (value === 'MR') {
+                    this.memoryRecall();
+                } else if (value === 'M+') {
+                    this.memoryAdd();
+                } else if (value === 'M-') {
+                    this.memorySubtract();
+                } else {
+                    this.handleFunction(value);
+                }
+
+                this.updateDisplay();
+            }
+
+            isNumber(value) {
+                if (this.mode === 'programmer') {
+                    const validChars = {
+                        2: '01',
+                        8: '01234567',
+                        10: '0123456789',
+                        16: '0123456789ABCDEF'
+                    };
+                    return validChars[this.base].includes(value);
+                }
+                return /^\d$/.test(value);
+            }
+
+            inputDigit(digit) {
+                if (this.waitingForOperand) {
+                    this.currentValue = digit;
+                    this.waitingForOperand = false;
+                } else {
+                    this.currentValue = this.currentValue === '0' ? digit : this.currentValue + digit;
+                }
+            }
+
+            inputOperator(nextOperator) {
+                const inputValue = parseFloat(this.currentValue);
+
+                if (this.previousValue === '') {
+                    this.previousValue = inputValue;
+                } else if (this.operator) {
+                    const result = this.performOperation(parseFloat(this.previousValue), inputValue, this.operator);
+                    this.currentValue = String(result);
+                    this.previousValue = result;
+                }
+
+                this.waitingForOperand = true;
+                this.operator = nextOperator;
+                this.preview.textContent = `${this.previousValue} ${nextOperator}`;
+            }
+
+            performOperation(a, b, op) {
+                switch(op) {
+                    case '+': return a + b;
+                    case '-': return a - b;
+                    case '×': return a * b;
+                    case '÷': 
+                        if (b === 0) {
+                            this.showToast('Cannot divide by zero');
+                            return 0;
+                        }
+                        return a / b;
+                    case 'xʸ': return Math.pow(a, b);
+                    default: return b;
+                }
+            }
+
+            calculate() {
+                const inputValue = parseFloat(this.currentValue);
+
+                if (this.operator && this.previousValue !== '') {
+                    const result = this.performOperation(parseFloat(this.previousValue), inputValue, this.operator);
+                    const expression = `${this.previousValue} ${this.operator} ${inputValue}`;
+                    
+                    this.addToHistory(expression, result);
+                    this.currentValue = String(this.roundResult(result));
+                    this.previousValue = '';
+                    this.operator = null;
+                    this.waitingForOperand = true;
+                    this.preview.textContent = '';
+                }
+            }
+
+            handleFunction(func) {
+                const value = parseFloat(this.currentValue);
+
+                let result;
+                switch(func) {
+                    case 'sin':
+                        result = this.angleMode === 'deg' ? Math.sin(value * Math.PI / 180) : Math.sin(value);
+                        break;
+                    case 'cos':
+                        result = this.angleMode === 'deg' ? Math.cos(value * Math.PI / 180) : Math.cos(value);
+                        break;
+                    case 'tan':
+                        result = this.angleMode === 'deg' ? Math.tan(value * Math.PI / 180) : Math.tan(value);
+                        break;
+                    case '√':
+                        result = Math.sqrt(value);
+                        break;
+                    case '∛':
+                        result = Math.cbrt(value);
+                        break;
+                    case 'x²':
+                        result = Math.pow(value, 2);
+                        break;
+                    case 'x³':
+                        result = Math.pow(value, 3);
+                        break;
+                    case 'log':
+                        result = Math.log10(value);
+                        break;
+                    case 'ln':
+                        result = Math.log(value);
+                        break;
+                    case 'n!':
+                        result = this.factorial(value);
+                        break;
+                    case 'π':
+                        this.currentValue = String(Math.PI);
+                        this.updateDisplay();
+                        return;
+                    case 'e':
+                        this.currentValue = String(Math.E);
+                        this.updateDisplay();
+                        return;
+                    case '(':
+                        this.currentValue += '(';
+                        this.updateDisplay();
+                        return;
+                    case ')':
+                        this.currentValue += ')';
+                        this.updateDisplay();
+                        return;
+                    case 'AND':
+                    case 'OR':
+                    case 'XOR':
+                    case '<<':
+                    case '>>':
+                        this.inputOperator(func);
+                        return;
+                    default:
+                        return;
+                }
+
+                this.addToHistory(`${func}(${value})`, result);
+                this.currentValue = String(this.roundResult(result));
+                this.waitingForOperand = true;
+            }
+
+            factorial(n) {
+                if (n < 0 || n > 170) return NaN;
+                if (n === 0 || n === 1) return 1;
+                let result = 1;
+                for (let i = 2; i <= n; i++) {
+                    result *= i;
+                }
+                return result;
+            }
+
+            clear() {
+                this.currentValue = '0';
+                this.previousValue = '';
+                this.operator = null;
+                this.waitingForOperand = false;
+                this.preview.textContent = '';
+            }
+
+            backspace() {
+                if (this.currentValue.length > 1) {
+                    this.currentValue = this.currentValue.slice(0, -1);
+                } else {
+                    this.currentValue = '0';
+                }
+            }
+
+            toggleSign() {
+                this.currentValue = String(parseFloat(this.currentValue) * -1);
+            }
+
+            percentage() {
+                this.currentValue = String(parseFloat(this.currentValue) / 100);
+            }
+
+            memoryClear() {
+                this.memory = 0;
+                this.updateMemoryIndicator();
+                this.showToast('Memory cleared');
+            }
+
+            memoryRecall() {
+                this.currentValue = String(this.memory);
+                this.waitingForOperand = true;
+            }
+
+            memoryAdd() {
+                this.memory += parseFloat(this.currentValue);
+                this.updateMemoryIndicator();
+                this.showToast('Added to memory');
+            }
+
+            memorySubtract() {
+                this.memory -= parseFloat(this.currentValue);
+                this.updateMemoryIndicator();
+                this.showToast('Subtracted from memory');
+            }
+
+            updateMemoryIndicator() {
+                this.memoryIndicator.textContent = this.memory !== 0 ? `M: ${this.roundResult(this.memory)}` : '';
+            }
+
+            roundResult(num) {
+                return Math.round(num * 10000000000) / 10000000000;
+            }
+
+            updateDisplay() {
+                this.display.textContent = this.currentValue;
+                
+                // Real-time preview for expressions
+                if (this.currentValue.includes('(') || this.currentValue.includes(')')) {
+                    try {
+                        const result = this.evaluateExpression(this.currentValue);
+                        this.preview.textContent = `= ${this.roundResult(result)}`;
+                    } catch (e) {
+                        // Invalid expression
+                    }
+                }
+            }
+
+            evaluateExpression(expr) {
+                expr = expr.replace(/×/g, '*').replace(/÷/g, '/');
+                try {
+                    return Function(`'use strict'; return (${expr})`)();
+                } catch (e) {
+                    return 0;
+                }
+            }
+
+            addToHistory(expression, result) {
+                const historyItem = {
+                    expression,
+                    result: this.roundResult(result),
+                    timestamp: new Date().toLocaleString()
+                };
+
+                this.history.unshift(historyItem);
+                if (this.history.length > 20) {
+                    this.history.pop();
+                }
+
+                localStorage.setItem('calcHistory', JSON.stringify(this.history));
+                this.renderHistory();
+            }
+
+            renderHistory() {
+                this.historyList.innerHTML = '';
+                
+                if (this.history.length === 0) {
+                    this.historyList.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 20px;">No history yet</div>';
+                    return;
+                }
+
+                this.history.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    div.innerHTML = `
+                        <div class="history-expression">${item.expression}</div>
+                        <div class="history-result">= ${item.result}</div>
+                    `;
+                    div.addEventListener('click', () => {
+                        this.currentValue = String(item.result);
+                        this.waitingForOperand = true;
+                        this.updateDisplay();
+                        this.playSound();
+                    });
+                    this.historyList.appendChild(div);
+                });
+            }
+
+            clearHistory() {
+                this.history = [];
+                localStorage.removeItem('calcHistory');
+                this.renderHistory();
+                this.showToast('History cleared');
+            }
+
+            setupKeyboard() {
+                document.addEventListener('keydown', (e) => {
+                    e.preventDefault();
+                    
+                    const keyMap = {
+                        '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+                        '5': '5', '6': '6', '7': '7', '8': '8', '9': '9',
+                        '+': '+', '-': '-', '*': '×', '/': '÷',
+                        'Enter': '=', 'Escape': 'AC', 'Backspace': '⌫',
+                        '.': '.', '%': '%'
+                    };
+
+                    if (keyMap[e.key]) {
+                        this.handleButton(keyMap[e.key]);
+                    }
+                });
+            }
+
+            setupVoice() {
+                const voiceBtn = document.getElementById('voiceBtn');
+                const recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                
+                if (!recognition) {
+                    voiceBtn.style.display = 'none';
+                    return;
+                }
+
+                const recognizer = new recognition();
+                recognizer.continuous = false;
+                recognizer.interimResults = false;
+
+                recognizer.onstart = () => {
+                    voiceBtn.classList.add('listening');
+                    this.showToast('Listening...');
+                };
+
+                recognizer.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript.toLowerCase();
+                    this.processVoiceCommand(transcript);
+                };
+
+                recognizer.onend = () => {
+                    voiceBtn.classList.remove('listening');
+                };
+
+                recognizer.onerror = (event) => {
+                    voiceBtn.classList.remove('listening');
+                    this.showToast('Voice input error');
+                };
+
+                voiceBtn.addEventListener('click', () => {
+                    recognizer.start();
+                });
+            }
+
+            processVoiceCommand(command) {
+                command = command.replace(/plus/g, '+')
+                               .replace(/minus/g, '-')
+                               .replace(/times|multiplied by/g, '×')
+                               .replace(/divided by/g, '÷')
+                               .replace(/equals/g, '=')
+                               .replace(/clear/g, 'AC')
+                               .replace(/point|dot/g, '.');
+
+                const numbers = command.match(/\d+/g);
+                const operators = command.match(/[+\-×÷]/g);
+
+                if (numbers && numbers.length > 0) {
+                    this.currentValue = numbers[0];
+                    this.updateDisplay();
+
+                    if (operators && operators.length > 0 && numbers.length > 1) {
+                        this.inputOperator(operators[0]);
+                        this.currentValue = numbers[1];
+                        this.calculate();
+                    }
+
+                    this.showToast('Voice command executed');
+                }
+            }
+
+            playSound() {
+                if (!this.soundEnabled) return;
+                
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                gainNode.gain.value = 0.1;
+
+                oscillator.start();
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+                oscillator.stop(audioContext.currentTime + 0.05);
+            }
+
+            showToast(message) {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            }
+
+            attachEventListeners() {
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.mode = btn.dataset.mode;
+                        this.clear();
+                        this.renderButtons();
+                        
+                        document.getElementById('scientificControls').style.display = 
+                            this.mode === 'scientific' ? 'block' : 'none';
+                        document.getElementById('programmerControls').style.display = 
+                            this.mode === 'programmer' ? 'block' : 'none';
+                    });
+                });
+
+                document.querySelectorAll('.angle-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.angle-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.angleMode = btn.dataset.angle;
+                    });
+                });
+
+                document.querySelectorAll('.base-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.base-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.base = parseInt(btn.dataset.base);
+                        this.convertBase();
+                    });
+                });
+
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    this.toggleTheme();
+                });
+
+                document.getElementById('soundToggle').addEventListener('click', (e) => {
+                    this.soundEnabled = !this.soundEnabled;
+                    e.currentTarget.classList.toggle('active');
+                });
+
+                document.getElementById('historyToggle').addEventListener('click', () => {
+                    const panel = document.getElementById('historyPanel');
+                    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+                });
+
+                document.getElementById('clearHistory').addEventListener('click', () => {
+                    this.clearHistory();
+                });
+
+                document.getElementById('fullscreenToggle').addEventListener('click', () => {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen();
+                    } else {
+                        document.exitFullscreen();
+                    }
+                });
+
+                // Copy result on long press
+                this.display.addEventListener('click', () => {
+                    navigator.clipboard.writeText(this.currentValue);
+                    this.showToast('Copied to clipboard');
+                });
+            }
+
+            convertBase() {
+                const decimal = parseInt(this.currentValue, this.base);
+                this.currentValue = decimal.toString(this.base).toUpperCase();
+                this.updateDisplay();
+            }
+
+            toggleTheme() {
+                const body = document.body;
+                const currentTheme = body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                
+                body.setAttribute('data-theme', newTheme === 'dark' ? '' : 'light');
+                localStorage.setItem('theme', newTheme);
+                
+                const icon = document.getElementById('themeIcon');
+                const text = document.getElementById('themeText');
+                if (newTheme === 'light') {
+                    icon.textContent = '☀️';
+                    text.textContent = 'Light';
+                } else {
+                    icon.textContent = '🌙';
+                    text.textContent = 'Dark';
+                }
+            }
+
+            loadTheme() {
+                const savedTheme = localStorage.getItem('theme') || 'dark';
+                if (savedTheme === 'light') {
+                    document.body.setAttribute('data-theme', 'light');
+                    document.getElementById('themeIcon').textContent = '☀️';
+                    document.getElementById('themeText').textContent = 'Light';
+                }
+            }
+        }
+
+        // Initialize calculator when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.calculator = new SmartCalculator();
+        });
+
+        // Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgKCkgPT4gc2VsZi5za2lwV2FpdGluZygpKTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGV2ZW50ID0+IGV2ZW50LnJlc3BvbmRXaXRoKGZldGNoKGV2ZW50LnJlcXVlc3QpKSk7')
+                .catch(() => {});
+        }
+    </script>
+</body>
+</html>
